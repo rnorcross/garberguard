@@ -4,6 +4,17 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "garberguard.vercel.app"
+        }
+      ],
+      "destination": "https://garberguard.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/plans",
       "destination": "/protection-plans",
       "permanent": true

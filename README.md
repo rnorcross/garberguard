@@ -28,7 +28,7 @@ Canonical URLs, the sitemap and structured data use `https://garberguard.com`; o
 | Quote flow | `/get-started` (noindex) |
 
 Product content follows the Garber Guard Product Suite Overview (July 2026). Groups are set in `GROUPS` in `src/site.js`.
-Earlier URLs (`/tire-wheel`, `/plans`, `/protection-plans/prepaid-oil-change-program`, …) permanently redirect. `*.vercel.app` hosts send `X-Robots-Tag: noindex` so only the real domain gets indexed.
+Earlier URLs (`/tire-wheel`, `/plans`, `/protection-plans/prepaid-oil-change-program`, …) permanently redirect. garberguard.vercel.app permanently redirects to garberguard.com (`vercel.json`); preview deployments on other `*.vercel.app` hosts still work and send `X-Robots-Tag: noindex`.
 
 ## Leads and dealer attribution
 Each quote request is POSTed as JSON to `/api/lead`, which relays it to `https://garber-functions.vercel.app/f/garber-guard` (with `Authorization: Bearer <token>` when a token is set). That endpoint routes the lead to the store's email. If the send fails, the visitor sees an error and can retry with the same reference number.
@@ -47,7 +47,7 @@ The store the visitor picked is always sent separately as `customer_selected_sto
 Store names and codes live in `STORES` in `src/site.js`. Keep codes unchanged once links are live; add new stores there.
 
 ### Share images (Open Graph)
-Every page has a 1200×630 share image. Plan pages with a photo use that photo (local photos from `assets/og/`, Unsplash photos requested at 1200×630); every other page uses `assets/og/default.jpg`. To refresh a local crop after changing a photo, re-crop it to 1200×630 into `assets/og/` with the same file name. Image links use Vercel's production domain automatically (override with `OG_SITE_URL`).
+Every page has a 1200×630 share image. Plan pages with a photo use that photo (local photos from `assets/og/`, Unsplash photos requested at 1200×630); every other page uses `assets/og/default.jpg`. To refresh a local crop after changing a photo, re-crop it to 1200×630 into `assets/og/` with the same file name. Image links use the site's own domain (`SITE_URL`, default https://garberguard.com; override with `OG_SITE_URL`).
 
 ### Analytics (GTM)
 Every page loads Google Tag Manager container `GTM-T8TG4NS6` (in `src/shell.html`). A sent quote request pushes this event to the data layer. It carries no names, phone numbers or emails:
@@ -57,7 +57,7 @@ Every page loads Google Tag Manager container `GTM-T8TG4NS6` (in `src/shell.html
 In GTM, use a Custom Event trigger on `gg_quote_submitted` and Data Layer Variables for the fields, then send a GA4 event (e.g. `generate_lead`) and mark it as a key event.
 
 ### Dealer website links
-Swap `garberguard.com` for the Vercel URL until the domain is connected.
+garberguard.com is the primary domain; www.garberguard.com and garberguard.vercel.app both redirect to it, keeping the path and `?dealer=` code.
 
 | State | Store | Dealer code | Link for the dealer website |
 |---|---|---|---|

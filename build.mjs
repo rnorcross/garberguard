@@ -83,9 +83,8 @@ const ogFor = pg => {
   if (src.startsWith('/assets/')) return { src: src.replace('/assets/', '/assets/og/').replace(/\.webp$/, '.jpg'), alt: p.alt || p.seo };
   return { src: src.replace(/\?.*$/, '') + '?fm=jpg&fit=crop&crop=entropy&w=1200&h=630&q=80', alt: p.alt || p.seo };
 };
-// Share images must load from a live host: Vercel's production domain (garberguard.vercel.app now, garberguard.com once
-// connected), or OG_SITE_URL if set. Local builds fall back to SITE.
-const OG_HOST = (process.env.OG_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : SITE)).replace(/\/+$/, '');
+// Share images load from the site's own domain (SITE), or OG_SITE_URL if set.
+const OG_HOST = (process.env.OG_SITE_URL || SITE).replace(/\/+$/, '');
 const ogUrl = s => (s.startsWith('http') ? s : OG_HOST + s);
 
 function renderPage(pg) {
