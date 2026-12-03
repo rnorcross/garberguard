@@ -241,7 +241,11 @@ const COMBO_SET=['tire-wheel','key-remote','dent-repair','windshield'];
 /* Stores by state as [dealer code, display name]. The code is what dealer websites put in their GarberGuard link
    (?dealer=CODE) and what's sent with each lead for routing. Keep codes stable once links are live. */
 const STORES={"Michigan":[["garber-buick-saginaw","Garber Buick — Saginaw"],["garber-cdjr-saginaw","Garber CDJR Saginaw"],["garber-chevrolet-chesaning","Garber Chevrolet Chesaning"],["garber-chevrolet-linwood","Garber Chevrolet Linwood"],["garber-chevrolet-midland","Garber Chevrolet Midland"],["garber-chevrolet-saginaw","Garber Chevrolet Saginaw"],["garber-chevrolet-saline","Garber Chevrolet Saline"],["garber-ford-bay-city","Garber Ford Bay City"],["garber-hyundai-saginaw","Garber Hyundai — Saginaw"],["garber-nissan-saginaw","Garber Nissan — Saginaw"]],"Indiana":[["garber-cdjr-valparaiso","Garber CDJR Valparaiso"],["garber-chevrolet-highland","Garber Chevrolet Highland"]],"Illinois":[["sunrise-chevrolet","Sunrise Chevrolet — Glendale Heights"]],"New York":[["acura-of-rochester","Acura of Rochester"],["audi-rochester","Audi Rochester"],["garber-honda-rochester","Garber Honda — Rochester"],["garber-randall-buick-gmc","Garber Randall Buick GMC — Canandaigua"],["garber-randall-cadillac","Garber Randall Cadillac — Canandaigua"],["garber-randall-chevrolet","Garber Randall Chevrolet — Canandaigua"],["porsche-rochester","Porsche Rochester"],["volvo-cars-rochester","Volvo Cars Rochester"]],"Florida":[["delray-buick-gmc","Delray Buick GMC — Delray Beach"],["garber-automall-cdjr","Garber Automall CDJR — Green Cove Springs"],["garber-automall-ford","Garber Automall Ford — Green Cove Springs"],["garber-automall-gm","Garber Automall GM — Green Cove Springs"],["garber-buick-gmc-fort-pierce","Garber Buick GMC — Fort Pierce"],["nissan-of-bradenton","Nissan of Bradenton"]],"South Carolina":[["hilton-head-buick-gmc-cadillac","Hilton Head Buick GMC Cadillac — Bluffton"]]};
-const DEALER=Object.assign(Object.create(null),Object.fromEntries(Object.values(STORES).flat()));
+/* Group codes for stores that share one website. Accepted in ?dealer= links and sent with leads like a store code,
+   but not listed in the quote form's store dropdown. garber-functions needs an inbox for each. */
+const DEALER_GROUPS={'garber-automall':'Garber Automall — Green Cove Springs','garber-randall':'Garber Randall — Canandaigua'};
+const STORE_CODE=Object.assign(Object.create(null),Object.fromEntries(Object.values(STORES).flat()));
+const DEALER=Object.assign(Object.create(null),STORE_CODE,DEALER_GROUPS);
 /* Where quote requests are sent (JSON POST). /api/lead (api/lead.js) relays to the garber-functions endpoint with the
    secret token, which routes each lead to the store's email. The token never reaches the browser. */
 const LEAD_URL='/api/lead';
@@ -264,7 +268,7 @@ const a=s=>esc(s);
 const blank=()=>({step:1,products:[],year:'',make:'',model:'',miles:'',where:'',store:'',first:'',last:'',phone:'',email:'',zip:'',use:'',time:'Afternoon',method:'Call',consent:false,ref:''});
 let Q=blank();
 try{const s=JSON.parse(localStorage.getItem('gg-quote')||'null');if(s&&typeof s==='object')Q=Object.assign(blank(),s);}catch(e){}
-if(Q.store&&!DEALER[Q.store])Q.store=(Object.entries(DEALER).find(([,n])=>n===Q.store)||[''])[0];
+if(Q.store&&!STORE_CODE[Q.store])Q.store=(Object.entries(DEALER).find(([,n])=>n===Q.store)||[''])[0];
 const save=()=>{try{localStorage.setItem('gg-quote',JSON.stringify(Q));}catch(e){}};
 let errs={};
 const startWith=ids=>{ if(ids) Q.products=ids.slice(); if(Q.step===4){const keep=Q.products;Q=blank();Q.products=keep;} Q.step=1; save(); };
@@ -455,11 +459,11 @@ function vTerms(){return `<section class="page-head navy chamfer on-navy"><div c
 const fmtPhone=v=>{const d=String(v).replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:String(v);};
 /* ---------- lead submission ---------- */
 /* Lead goes to the dealer whose link the visitor arrived from; otherwise the store they picked in step 1; otherwise none. */
-const routedDealer=()=>{const at=readAttr();return at?at.code:(DEALER[Q.store]?Q.store:'');};
+const routedDealer=()=>{const at=readAttr();return at?at.code:(STORE_CODE[Q.store]?Q.store:'');};
 function leadPayload(){const at=readAttr();const code=routedDealer();
  return {source:'GarberGuard.com',form:'quote_request',reference:Q.ref,submitted_at:new Date().toISOString(),
   dealer:code?{code,name:DEALER[code],assigned_by:at?'dealer_link':'customer_selected'}:{code:'',name:'',assigned_by:'none'},
-  customer_selected_store:DEALER[Q.store]?{code:Q.store,name:DEALER[Q.store]}:null,
+  customer_selected_store:STORE_CODE[Q.store]?{code:Q.store,name:STORE_CODE[Q.store]}:null,
   customer:{first_name:Q.first.trim(),last_name:Q.last.trim(),phone:Q.phone.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,''),email:Q.email.trim(),zip:Q.zip,contact_method:Q.method,best_time:Q.time},
   vehicle:{year:Q.year,make:Q.make,model:Q.model.trim(),mileage:+String(Q.miles).replace(/\D/g,'')||null,use:Q.use,acquired:{garber:'Bought at Garber',elsewhere:'Bought somewhere else',shopping:'Buying now at Garber'}[Q.where]||''},
   products:Q.products.map(id=>({id,name:id==='unsure'?'Not sure yet — specialist to recommend':P[id].name})),

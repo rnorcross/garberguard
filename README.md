@@ -56,6 +56,8 @@ Every page loads Google Tag Manager container `GTM-T8TG4NS6` (in `src/shell.html
 
 In GTM, use a Custom Event trigger on `gg_quote_submitted` and Data Layer Variables for the fields, then send a GA4 event (e.g. `generate_lead`) and mark it as a key event.
 
+**Group codes** (`DEALER_GROUPS` in `src/site.js`) are for stores that share one website: `garber-automall` (Garber Automall GM, Ford and CDJR, Green Cove Springs) and `garber-randall` (Garber Randall Chevrolet, Buick GMC and Cadillac, Canandaigua). They work in links and are sent as `dealer.code` like a store code, but aren't in the step 1 store list, so the store the shopper picks there arrives as `customer_selected_store`. garber-functions needs an inbox for each group code.
+
 ### Dealer website links
 garberguard.com is the primary domain; www.garberguard.com and garberguard.vercel.app both redirect to it, keeping the path and `?dealer=` code.
 

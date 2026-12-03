@@ -4,7 +4,7 @@ const path=location.pathname.replace(/\/+$/,'')||'/';
 const isFlow=path==='/get-started';
 const app=document.getElementById('app');
 /* Landing on a dealer link: save it, and make it the selected store (replacing any store left from an earlier visit). */
-{const landed=captureAttr();if(landed&&Q.store!==landed){Q.store=landed;save();}}
+{const landed=captureAttr();if(landed&&Q.store!==landed){Q.store=STORE_CODE[landed]?landed:'';save();}} /* a group code clears it: the shopper picks their store */
 
 /* Old #links (e.g. /#tire-wheel) go to the matching page */
 const legacy=(location.hash||'').slice(1);
@@ -50,7 +50,7 @@ if(dd){
 
 /* ---------- get-started flow ---------- */
 function renderFlow(toTop){
-  {const at=readAttr();if(at&&!Q.store){Q.store=at.code;save();}} /* pre-select the linking store */
+  {const at=readAttr();if(at&&!Q.store&&STORE_CODE[at.code]){Q.store=at.code;save();}} /* pre-select the linking store */
   app.innerHTML=[null,vStep1,vStep2,vStep3,vStep4][Q.step]();
   if(toTop!==false)window.scrollTo(0,0);
   if(Q.step===4){const h=document.getElementById('doneH');h&&h.focus({preventScroll:true});}
