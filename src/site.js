@@ -245,6 +245,9 @@ const STORES={"Michigan":[["garber-buick-saginaw","Garber Buick — Saginaw"],["
    but not listed in the quote form's store dropdown. garber-functions needs an inbox for each. */
 const DEALER_GROUPS={'garber-automall':'Garber Automall — Green Cove Springs','garber-randall':'Garber Randall — Canandaigua'};
 const STORE_CODE=Object.assign(Object.create(null),Object.fromEntries(Object.values(STORES).flat()));
+/* The store the step 1 dropdown starts on for each group code (the shopper can change it). */
+const GROUP_DEFAULT_STORE={'garber-automall':'garber-automall-gm','garber-randall':'garber-randall-buick-gmc'};
+const storeForCode=c=>STORE_CODE[c]?c:(GROUP_DEFAULT_STORE[c]||'');
 const DEALER=Object.assign(Object.create(null),STORE_CODE,DEALER_GROUPS);
 /* Where quote requests are sent (JSON POST). /api/lead (api/lead.js) relays to the garber-functions endpoint with the
    secret token, which routes each lead to the store's email. The token never reaches the browser. */
